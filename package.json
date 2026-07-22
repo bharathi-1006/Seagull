@@ -1,7 +1,7 @@
 {
   "name": "seagull-school",
   "version": "1.0.0",
-  "description": "Static school website with a small Node.js JSON backend.",
+  "description": "Static school website with a Node.js and MongoDB backend.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

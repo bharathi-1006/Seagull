@@ -2,13 +2,19 @@ const http = require('http');
 const fs = require('fs/promises');
 const path = require('path');
 const crypto = require('crypto');
+require('dotenv').config();
+const { MongoClient } = require('mongodb');
 
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
 const PORT = Number(process.env.PORT || 3000);
+const MONGODB_URI = process.env.MONGODB_URI;
+const DB_NAME = process.env.DB_NAME || 'seagull_school';
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || crypto.createHash('sha256').update(`${ADMIN_USER}:${ADMIN_PASSWORD}`).digest('hex');
+let mongoClient;
+let mongoDb;
 
 const defaults = {
   gallery: [
@@ -37,25 +43,71 @@ const mimeTypes = {
 };
 
 async function ensureStore(name) {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const file = path.join(DATA_DIR, `${name}.json`);
-  try {
-    await fs.access(file);
-  } catch {
-    await fs.writeFile(file, JSON.stringify(defaults[name] || [], null, 2));
+  const collection = await getCollection(name);
+  const count = await collection.estimatedDocumentCount();
+
+  if (count === 0) {
+    const seedData = await readSeedData(name);
+    if (seedData.length > 0) {
+      await collection.insertMany(seedData);
+    }
   }
-  return file;
+
+  return collection;
 }
 
 async function readStore(name) {
-  const file = await ensureStore(name);
-  const raw = await fs.readFile(file, 'utf8');
-  return JSON.parse(raw || '[]');
+  const collection = await ensureStore(name);
+  const items = await collection.find({}).toArray();
+  return items.map(toApiItem);
 }
 
 async function writeStore(name, data) {
-  const file = await ensureStore(name);
-  await fs.writeFile(file, JSON.stringify(data, null, 2));
+  const collection = await getCollection(name);
+  await collection.deleteMany({});
+  if (data.length > 0) {
+    await collection.insertMany(data);
+  }
+}
+
+async function connectDb() {
+  if (!MONGODB_URI) {
+    throw new Error('MONGODB_URI is missing. Add it to D:\\Downloads\\Seagull\\.env');
+  }
+
+  if (!mongoClient) {
+    mongoClient = new MongoClient(MONGODB_URI);
+    await mongoClient.connect();
+    mongoDb = mongoClient.db(DB_NAME);
+    await Promise.all([
+      mongoDb.collection('gallery').createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection('events').createIndex({ id: 1 }, { unique: true }),
+      mongoDb.collection('messages').createIndex({ id: 1 }, { unique: true })
+    ]);
+  }
+
+  return mongoDb;
+}
+
+async function getCollection(name) {
+  const db = await connectDb();
+  return db.collection(name);
+}
+
+async function readSeedData(name) {
+  const file = path.join(DATA_DIR, `${name}.json`);
+  try {
+    const raw = await fs.readFile(file, 'utf8');
+    const data = JSON.parse(raw || '[]');
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return defaults[name] || [];
+  }
+}
+
+function toApiItem(item) {
+  const { _id, ...apiItem } = item;
+  return apiItem;
 }
 
 function sendJson(res, status, data) {
@@ -98,11 +150,10 @@ async function handleCollection(req, res, name) {
   }
 
   if (req.method === 'POST') {
-    const items = await readStore(name);
+    const collection = await ensureStore(name);
     const item = await readBody(req);
     const created = { ...item, id: Date.now() };
-    items[name === 'gallery' ? 'unshift' : 'push'](created);
-    await writeStore(name, items);
+    await collection.insertOne(created);
     return sendJson(res, 201, created);
   }
 
@@ -115,24 +166,25 @@ async function handleItem(req, res, name, id) {
   }
 
   const itemId = normalizeId(id);
-  const items = await readStore(name);
-  const index = items.findIndex((item) => item.id == itemId);
+  const collection = await ensureStore(name);
+  const existing = await collection.findOne({ id: itemId });
 
-  if (index === -1) {
+  if (!existing) {
     return sendError(res, 404, 'Item not found');
   }
 
   if (req.method === 'PUT') {
     const updates = await readBody(req);
-    items[index] = { ...items[index], ...updates, id: items[index].id };
-    await writeStore(name, items);
-    return sendJson(res, 200, items[index]);
+    delete updates._id;
+    delete updates.id;
+    await collection.updateOne({ id: itemId }, { $set: updates });
+    const updated = await collection.findOne({ id: itemId });
+    return sendJson(res, 200, toApiItem(updated));
   }
 
   if (req.method === 'DELETE') {
-    const [deleted] = items.splice(index, 1);
-    await writeStore(name, items);
-    return sendJson(res, 200, deleted);
+    await collection.deleteOne({ id: itemId });
+    return sendJson(res, 200, toApiItem(existing));
   }
 
   sendError(res, 405, 'Method not allowed');
@@ -141,7 +193,7 @@ async function handleItem(req, res, name, id) {
 async function handleMessages(req, res, id) {
   if (req.method === 'POST' && !id) {
     const body = await readBody(req);
-    const messages = await readStore('messages');
+    const collection = await ensureStore('messages');
     const created = {
       id: Date.now(),
       name: String(body.name || '').trim(),
@@ -156,8 +208,7 @@ async function handleMessages(req, res, id) {
       return sendError(res, 400, 'Missing required message fields');
     }
 
-    messages.unshift(created);
-    await writeStore('messages', messages);
+    await collection.insertOne(created);
     return sendJson(res, 201, created);
   }
 
@@ -170,12 +221,12 @@ async function handleMessages(req, res, id) {
   }
 
   if (req.method === 'DELETE' && id) {
-    const messages = await readStore('messages');
-    const index = messages.findIndex((item) => item.id == normalizeId(id));
-    if (index === -1) return sendError(res, 404, 'Message not found');
-    const [deleted] = messages.splice(index, 1);
-    await writeStore('messages', messages);
-    return sendJson(res, 200, deleted);
+    const collection = await ensureStore('messages');
+    const itemId = normalizeId(id);
+    const existing = await collection.findOne({ id: itemId });
+    if (!existing) return sendError(res, 404, 'Message not found');
+    await collection.deleteOne({ id: itemId });
+    return sendJson(res, 200, toApiItem(existing));
   }
 
   sendError(res, 405, 'Method not allowed');
