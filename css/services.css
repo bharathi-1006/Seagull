@@ -1,0 +1,246 @@
+/* ================================================================
+   DOLPHIN SERVICES PAGE — Premium Sections layout
+   ================================================================ */
+
+/* ── Services Overview ── */
+.services-overview {
+  padding-bottom: var(--space-2xl);
+}
+
+.overview-content {
+  max-width: 800px;
+  margin: 0 auto var(--space-3xl);
+  text-align: center;
+}
+
+.overview-text {
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-relaxed);
+  color: var(--text-secondary);
+}
+
+/* ── Service Sections (Alternating) ── */
+.services-showcase {
+  display: flex;
+  flex-direction: column;
+}
+
+.service-section {
+  padding: var(--space-5xl) 0;
+  border-bottom: 1px solid var(--border-light);
+  overflow: hidden;
+}
+
+.service-section:nth-child(even) {
+  background: var(--bg-alt);
+}
+
+.service-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4xl);
+  align-items: center;
+}
+
+/* Alternating layout magic */
+.service-row--reverse {
+  direction: rtl;
+}
+
+.service-row--reverse > * {
+  direction: ltr;
+}
+
+/* Content */
+.service-content {
+  max-width: 600px;
+}
+
+.service-content h2 {
+  font-size: var(--fs-h2);
+  margin-top: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.service-content p {
+  font-size: var(--fs-body);
+  line-height: var(--lh-relaxed);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.service-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* Image Composition (2 Images) */
+.service-gallery {
+  position: relative;
+  height: 550px;
+  width: 100%;
+}
+
+.img-main {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 80%;
+  height: 75%;
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-lg);
+  z-index: 1;
+}
+
+.img-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.img-accent {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 60%;
+  height: 60%;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-2xl);
+  border: 10px solid var(--bg);
+  z-index: 2;
+}
+
+.service-section:nth-child(even) .img-accent {
+  border-color: var(--bg-alt);
+}
+
+.img-accent img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-shape {
+  position: absolute;
+  z-index: 0;
+  opacity: 0.15;
+}
+
+.shape-1 { top: -40px; right: 10px; width: 250px; height: 250px; }
+.shape-2 { bottom: -20px; left: -20px; width: 300px; height: 300px; }
+
+/* ── CTA Section ── */
+.services-cta {
+  padding-bottom: var(--space-5xl);
+  padding-top: var(--space-4xl);
+}
+
+.services-cta-inner {
+  background: var(--gradient-cta);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-4xl) var(--space-3xl);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.services-cta-inner h2 {
+  color: var(--white);
+  font-size: var(--fs-h2);
+  margin-bottom: var(--space-lg);
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.services-cta-inner h2 .text-gradient {
+  background: linear-gradient(135deg, #FFD166, #FFF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.services-cta-inner > p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--fs-body-lg);
+  max-width: 500px;
+  margin: 0 auto var(--space-2xl);
+}
+
+.services-cta-buttons {
+  display: flex;
+  gap: var(--space-lg);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+
+@media (max-width: 1024px) {
+  .service-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-3xl);
+  }
+  
+  .service-row--reverse {
+    direction: ltr; /* Reset alternating for tablet/mobile */
+  }
+
+  .service-gallery {
+    height: 450px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  
+  .service-content {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .service-section {
+    padding: var(--space-3xl) 0;
+  }
+
+  .service-gallery {
+    height: 350px;
+  }
+
+  .img-accent {
+    border-width: 6px;
+  }
+
+  .services-cta-inner {
+    padding: var(--space-3xl) var(--space-xl);
+  }
+}
+
+@media (max-width: 480px) {
+  .service-gallery {
+    height: 250px;
+  }
+
+  .img-main {
+    width: 90%;
+    height: 80%;
+  }
+
+  .img-accent {
+    width: 65%;
+    height: 55%;
+  }
+
+  .services-cta-inner {
+    padding: var(--space-2xl) var(--space-lg);
+  }
+
+  .services-cta-inner h2 {
+    font-size: var(--fs-h3);
+  }
+
+  .services-cta-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+}

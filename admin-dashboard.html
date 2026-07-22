@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — DOLPHIN School</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="admin-dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <a href="index.html" class="admin-logo">
+      <i class="ph-fill ph-bird"></i> DOLPHIN Admin
+    </a>
+    
+    <nav class="admin-nav">
+      <button class="admin-nav-item active" data-target="overview">
+        <i class="ph-bold ph-squares-four"></i> Dashboard Overview
+      </button>
+      <button class="admin-nav-item" data-target="gallery">
+        <i class="ph-bold ph-image"></i> Manage Gallery
+      </button>
+      <button class="admin-nav-item" data-target="events">
+        <i class="ph-bold ph-calendar-blank"></i> Manage Events
+      </button>
+      <button class="admin-nav-item" data-target="messages">
+        <i class="ph-bold ph-envelope"></i> Messages
+      </button>
+      
+      <button class="admin-nav-item logout" id="logoutBtn" style="margin-top: 50px;">
+        <i class="ph-bold ph-sign-out"></i> Logout
+      </button>
+    </nav>
+  </aside>
+
+  <!-- MAIN LAYOUT -->
+  <main class="admin-main">
+    
+    <!-- HEADER -->
+    <header class="admin-header">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <button class="btn btn-secondary" id="mobileMenuBtn" style="padding: 8px; display: none;">
+          <i class="ph-bold ph-list"></i>
+        </button>
+        <h2 id="currentSectionTitle">Dashboard Overview</h2>
+      </div>
+      
+      <div class="admin-profile">
+        <span>Admin User</span>
+        <div class="admin-profile-pic">A</div>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <div class="admin-content">
+      
+      <!-- OVERVIEW PANEL -->
+      <section class="admin-panel active" id="panel-overview">
+        <div class="overview-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="ph-fill ph-image"></i></div>
+            <div class="stat-details">
+              <h4>Total Gallery Photos</h4>
+              <p class="stat-number" id="statGallery">21</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="ph-fill ph-calendar-star"></i></div>
+            <div class="stat-details">
+              <h4>Upcoming Events</h4>
+              <p class="stat-number" id="statEvents">4</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="ph-fill ph-users"></i></div>
+            <div class="stat-details">
+              <h4>Total Enrolled</h4>
+              <p class="stat-number">142</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="ph-fill ph-envelope"></i></div>
+            <div class="stat-details">
+              <h4>Total Messages</h4>
+              <p class="stat-number" id="statMessages">0</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="admin-card" style="padding: 32px; text-align: center;">
+          <h3>Welcome to the DOLPHIN Admin Portal</h3>
+          <p style="color: var(--text-secondary); max-width: 600px; margin: 16px auto;">
+            Use the sidebar on the left to manage the website's content. Any changes made here are saved to your local browser storage for simulation purposes.
+          </p>
+        </div>
+      </section>
+
+      <!-- GALLERY PANEL -->
+      <section class="admin-panel" id="panel-gallery">
+        <div class="admin-panel-header">
+          <h3>Gallery Management</h3>
+          <button class="btn btn-primary" id="openAddPhotoBtn">
+            <i class="ph-bold ph-plus"></i> Upload New Photo
+          </button>
+        </div>
+        
+        <div class="admin-card">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="galleryTableBody">
+              <!-- JS will populate this -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EVENTS PANEL -->
+      <section class="admin-panel" id="panel-events">
+        <div class="admin-panel-header">
+          <h3>Events Management</h3>
+          <button class="btn btn-primary" id="openAddEventBtn">
+            <i class="ph-bold ph-plus"></i> Add New Event
+          </button>
+        </div>
+        
+        <div class="admin-card">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Event Date</th>
+                <th>Title</th>
+                <th>Location</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody">
+              <!-- JS will populate this -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MESSAGES PANEL -->
+      <section class="admin-panel" id="panel-messages">
+        <div class="admin-panel-header">
+          <h3>Inbox Messages</h3>
+        </div>
+        
+        <div class="admin-card">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="messagesTableBody">
+              <!-- JS will populate this -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ADD/EDIT PHOTO MODAL -->
+  <div class="admin-modal" id="photoModal">
+    <div class="admin-modal-content">
+      <div class="admin-modal-header">
+        <h3 id="photoModalTitle">Photo Details</h3>
+        <button class="close-modal" id="closePhotoModal"><i class="ph-bold ph-x"></i></button>
+      </div>
+      <form class="admin-form" id="addPhotoForm">
+        <input type="hidden" id="photoId">
+        <div class="form-group">
+          <label for="photoFile">Upload Image</label>
+          <input type="file" id="photoFile" accept="image/*">
+          <small style="color: var(--text-tertiary); display: none;" id="photoFileHelper">Leave empty to keep existing image.</small>
+        </div>
+        <div class="form-group">
+          <label for="photoTitle">Title / Caption</label>
+          <input type="text" id="photoTitle" required>
+        </div>
+        <div class="form-group">
+          <label for="photoCategory">Category</label>
+          <select id="photoCategory" required>
+            <option value="classroom">Classroom</option>
+            <option value="therapy">Therapy</option>
+            <option value="celebrations">Celebrations</option>
+            <option value="sports">Sports</option>
+            <option value="events">Events</option>
+            <option value="achievements">Achievements</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="photoDesc">Description</label>
+          <textarea id="photoDesc" required></textarea>
+        </div>
+        <div class="admin-form-actions">
+          <button type="button" class="btn btn-secondary" id="cancelPhotoBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="savePhotoBtn">Save Photo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD/EDIT EVENT MODAL -->
+  <div class="admin-modal" id="eventModal">
+    <div class="admin-modal-content">
+      <div class="admin-modal-header">
+        <h3 id="eventModalTitle">Event Details</h3>
+        <button class="close-modal" id="closeEventModal"><i class="ph-bold ph-x"></i></button>
+      </div>
+      <form class="admin-form" id="addEventForm">
+        <input type="hidden" id="eventId">
+        <div class="form-group">
+          <label for="eventTitle">Event Title</label>
+          <input type="text" id="eventTitle" required>
+        </div>
+        <div class="form-group">
+          <label for="eventDate">Date (e.g. November 20, 2026)</label>
+          <input type="text" id="eventDate" required>
+        </div>
+        <div class="form-group">
+          <label for="eventLocation">Location</label>
+          <input type="text" id="eventLocation" required>
+        </div>
+        <div class="form-group">
+          <label for="eventFile">Upload Image</label>
+          <input type="file" id="eventFile" accept="image/*">
+          <small style="color: var(--text-tertiary); display: none;" id="eventFileHelper">Leave empty to keep existing image.</small>
+        </div>
+        <div class="form-group">
+          <label for="eventDesc">Description</label>
+          <textarea id="eventDesc" required></textarea>
+        </div>
+        <div class="admin-form-actions">
+          <button type="button" class="btn btn-secondary" id="cancelEventBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

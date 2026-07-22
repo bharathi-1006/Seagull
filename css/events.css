@@ -1,0 +1,103 @@
+/* ================================================================
+   SEAGULL SCHOOL — EVENTS PAGE (events.css)
+   ================================================================ */
+
+.events-section {
+  padding: var(--space-4xl) 0;
+  position: relative;
+  background-color: var(--bg-light);
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-2xl);
+  margin-top: var(--space-3xl);
+}
+
+/* Event Card Specific Styles */
+.event-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.event-card__image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.event-card:hover .event-card__image {
+  transform: scale(1.05);
+}
+
+.event-card__content {
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.event-card__date-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--gradient-primary);
+  color: var(--white);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  margin-bottom: var(--space-md);
+  align-self: flex-start;
+  box-shadow: var(--shadow-sm);
+}
+
+.event-card__title {
+  color: var(--color-primary);
+  font-size: var(--fs-h4);
+  margin-bottom: var(--space-sm);
+  line-height: var(--lh-tight);
+}
+
+.event-card__location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-tertiary);
+  font-size: var(--fs-small);
+  margin-bottom: var(--space-md);
+}
+
+.event-card__location i {
+  color: var(--color-secondary);
+}
+
+.event-card__desc {
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+  line-height: var(--lh-base);
+  margin-bottom: var(--space-lg);
+  flex: 1;
+}
+
+.event-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border-light);
+  padding-top: var(--space-md);
+  margin-top: auto;
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 768px) {
+  .events-grid {
+    grid-template-columns: 1fr;
+  }
+}
